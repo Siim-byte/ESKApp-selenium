@@ -44,6 +44,47 @@ namespace ESK_Testing
 
             Assert.Equal(LoginUrl, currentUrl);
         }
+        [Fact]
+        [Order(2)]
+        // test 2 read: logib sisse test 1 andmetega ja kontrollib kas kasutaja suunatakse /profile lehele ning kas seal on õige nimi ja email
+        public void Should_NavigateToDetailsOfUser_WithPreviouslyCorrectData()
+        {
+            //Ülesseade
+            IWebDriver driver = new FirefoxDriver();
+            LoginAsUser(driver, ThisRunGuid, DataOfUser1[2]);
+
+            //tegevus
+            IWebElement navigateToProfile = driver.FindElement(By.Id("RL_Profile"));
+            navigateToProfile.Click();
+            Thread.Sleep(1000);
+
+            //kontroll
+            string profileNameDetail = driver.FindElement(By.Id("profileNameDetail")).Text;
+            string profileEmailDetail = driver.FindElement(By.Id("profileEmailDetail")).Text;
+
+            driver.Quit();
+
+            Assert.Equal(ThisRunGuid, profileNameDetail);
+            Assert.Equal(DataOfUser1[1], profileEmailDetail);
+        }
+        private static void LoginAsUser(IWebDriver driver, string username, string password)
+        {
+            driver.Url = LoginUrl;
+            Thread.Sleep(500);
+
+            IWebElement userNameInput = driver.FindElement(By.Id("UserName"));
+            userNameInput.Clear();
+            userNameInput.SendKeys(username);
+
+            IWebElement passwordInput = driver.FindElement(By.Id("Password"));
+            passwordInput.Clear();
+            passwordInput.SendKeys(password);
+
+            IWebElement loginButton = driver.FindElement(By.XPath("//button[text()='Log in']"));
+            loginButton.Click();
+
+            Thread.Sleep(1500);
+        }
 
         private static void InputUserData(IWebDriver driver, string[] dataOfUser)
         {
