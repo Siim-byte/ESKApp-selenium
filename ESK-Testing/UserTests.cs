@@ -101,6 +101,43 @@ namespace ESK_Testing
             Assert.Equal(ThisRunGuid, profileNameDetail);
             Assert.Equal(DataOfUser2[1], profileEmailDetail);
         }
+        [Fact]
+        [Order(4)]
+        // test 4 delete: logib sisse uuendatud andmetega (test 3) ja kontrollib profiili andmeid, kustutab konto ja kontrollib kas kasutaja suunatakse /login lehele
+        public void Should_DeletePreviouslyCreatedUser_WhenUserFound()
+        {
+            bool canAssert = false;
+            IWebDriver driver = new FirefoxDriver();
+            LoginAsUser(driver, ThisRunGuid, DataOfUser1[2]);
+
+            IWebElement navigateToProfile = driver.FindElement(By.Id("RL_Profile"));
+            navigateToProfile.Click();
+            Thread.Sleep(1000);
+
+            string profileNameDetail = driver.FindElement(By.Id("profileNameDetail")).Text;
+            string profileEmailDetail = driver.FindElement(By.Id("profileEmailDetail")).Text;
+
+            bool isDeleted = false;
+            if (profileNameDetail == ThisRunGuid && profileEmailDetail == DataOfUser2[1])
+            {
+                canAssert = true;
+
+                IWebElement deleteAccountButton = driver.FindElement(By.XPath("//button[text()='Delete Account']"));
+                deleteAccountButton.Click();
+
+                WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(2));
+                IAlert alert = wait.Until(d => d.SwitchTo().Alert());
+                Thread.Sleep(2000);
+                alert.Accept();
+                Thread.Sleep(1000);
+
+                isDeleted = driver.Url.Contains("/login");
+            }
+
+            Assert.True(canAssert);
+            Assert.True(isDeleted);
+            driver.Quit();
+        }
         private static void ClearUserData(IWebDriver driver)
         {
             IWebElement inputName = driver.FindElement(By.Id("Display_name"));
